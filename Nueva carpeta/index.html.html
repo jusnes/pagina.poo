@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Breaker - Primera Entrega</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2E7D32;
+            --secondary-color: #4CAF50;
+            --accent-color: #8BC34A;
+            --dark-color: #1B5E20;
+            --light-color: #C8E6C9;
+            --text-dark: #2E2E2E;
+            --text-light: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--light-color) 0%, #FFFFFF 100%);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--dark-color) 0%, var(--primary-color) 100%);
+            color: var(--text-light);
+            padding: 60px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+        }
+
+        .project-title {
+            font-size: 3.5em;
+            font-weight: 300;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .project-subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .group-info {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        /* Navigation */
+        .nav {
+            background: var(--primary-color);
+            padding: 0;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-list li {
+            margin: 0;
+        }
+
+        .nav-list a {
+            color: var(--text-light);
+            text-decoration: none;
+            padding: 20px 30px;
+            display: block;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-list a:hover {
+            background: var(--dark-color);
+        }
+
+        /* Sections */
+        .section {
+            padding: 80px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 2.5em;
+            color: var(--dark-color);
+            margin-bottom: 40px;
+            text-align: center;
+            font-weight: 300;
+        }
+
+        /* Team Section */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .team-member {
+            background: var(--text-light);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            border-left: 5px solid var(--accent-color);
+        }
+
+        .team-member:hover {
+            transform: translateY(-5px);
+        }
+
+        .member-name {
+            font-size: 1.3em;
+            color: var(--dark-color);
+            margin-bottom: 10px;
+        }
+
+        .member-role {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        /* Tools Section */
+        .tools-section {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--dark-color) 100%);
+            color: var(--text-light);
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            text-align: center;
+        }
+
+        .tool-item {
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Requirements Section */
+        .requirements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .requirement-card {
+            background: var(--text-light);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .requirement-title {
+            color: var(--primary-color);
+            font-size: 1.4em;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+        }
+
+        .requirement-list {
+            list-style: none;
+        }
+
+        .requirement-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .requirement-list li:before {
+            content: "•";
+            color: var(--accent-color);
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-left: -1em;
+        }
+
+        /* Company Info */
+        .company-info {
+            background: var(--text-light);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .mission-vision-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .mission-card, .vision-card {
+            background: var(--light-color);
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        /* Problem Section */
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .problem-card {
+            background: var(--text-light);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Mechanics Section */
+        .mechanics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .mechanic-card {
+            background: var(--text-light);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            border-top: 5px solid var(--accent-color);
+        }
+
+        .mechanic-icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .mechanic-title {
+            color: var(--primary-color);
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        /* Levels Section */
+        .levels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .level-card {
+            background: var(--text-light);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            border-top: 5px solid var(--secondary-color);
+            transition: transform 0.3s ease;
+        }
+
+        .level-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .level-number {
+            font-size: 2.5em;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .level-name {
+            color: var(--dark-color);
+            font-size: 1.6em;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .level-difficulty {
+            color: var(--secondary-color);
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        /* Alternatives Section */
+        .alternatives-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .alternative-card {
+            background: var(--text-light);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            border-top: 5px solid var(--secondary-color);
+            transition: transform 0.3s ease;
+        }
+
+        .alternative-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .alternative-title {
+            color: var(--primary-color);
+            font-size: 1.6em;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .alternative-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            margin-top: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* UML Section */
+        .uml-section {
+            background: linear-gradient(135deg, var(--light-color) 0%, var(--accent-color) 100%);
+        }
+
+        .uml-container {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .uml-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            margin: 20px 0;
+            border: 3px solid var(--primary-color);
+        }
+
+        /* Characters Section */
+        .characters-section {
+            background: linear-gradient(135deg, var(--light-color) 0%, #FFFFFF 100%);
+        }
+
+        .characters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .character-card {
+            background: var(--text-light);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            border-top: 5px solid var(--accent-color);
+        }
+
+        .character-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .character-title {
+            color: var(--primary-color);
+            font-size: 1.6em;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        /* Video Game Advance Section */
+        .advance-section {
+            background: linear-gradient(135deg, var(--light-color) 0%, var(--accent-color) 100%);
+        }
+
+        .advance-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));  /* Cambia 280px a 300px */
+    gap: 25px;
+    margin-top: 40px;
+}
+
+        .advance-card {
+            background: var(--text-light);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+.advance-image {
+    width: 100%;
+    height: 240px;  /* Cambia 200px a 240px */
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+        .advance-title {
+            color: var(--primary-color);
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark-color);
+            color: var(--text-light);
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .game-title {
+            font-size: 2em;
+            margin-bottom: 20px;
+            font-weight: 300;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .project-title {
+                font-size: 2.5em;
+            }
+            
+            .nav-list {
+                flex-direction: column;
+            }
+            
+            .nav-list a {
+                padding: 15px 20px;
+                text-align: center;
+            }
+            
+            .section {
+                padding: 50px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="group-info">Grupo 17</div>
+            <h1 class="project-title">CODE BREAKER</h1>
+            <p class="project-subtitle">PROYECTO FINAL</p>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="container">
+            <ul class="nav-list">
+                <li><a href="#empresa">Empresa</a></li>
+                <li><a href="#roles">Roles</a></li>
+                <li><a href="#problematica">Problemática</a></li>
+                <li><a href="#alternativas">Alternativas</a></li>
+                <li><a href="#mecanicas">Mecánicas</a></li>
+                <li><a href="#niveles">Niveles</a></li>
+                <li><a href="#uml">Diagrama UML</a></li>
+                <li><a href="#personajes">Personajes</a></li>
+                <li><a href="#avance">Avance</a></li>
+                <li><a href="#herramientas">Herramientas</a></li>
+                <li><a href="#requerimientos">Requerimientos</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Empresa Section -->
+    <section id="empresa" class="section">
+        <div class="container">
+            <h2 class="section-title">CYBERGAMES</h2>
+            <div class="company-info">
+                <h3 style="color: var(--primary-color); margin-bottom: 20px; text-align: center;">Nuestro Juego: CODE BREAKER</h3>
+                <div class="mission-vision-grid">
+                    <div class="mission-card">
+                        <h4 style="color: var(--dark-color); margin-bottom: 15px;">Misión</h4>
+                        <p>Desarrollar un videojuego que permita informar de una manera divertida, los peligros digitales y de manejo de información.</p>
+                    </div>
+                    <div class="vision-card">
+                        <h4 style="color: var(--dark-color); margin-bottom: 15px;">Visión</h4>
+                        <p>Ser líderes en desarrollo de juegos y implementarlos en diversas áreas.</p>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 20px; padding: 20px; background: var(--light-color); border-radius: 10px;">
+                    <h4 style="color: var(--primary-color); margin-bottom: 10px;">Especialidad</h4>
+                    <p>Juegos 2D educativos con mecánicas y contenido interactivo.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Roles Section -->
+    <section id="roles" class="section">
+        <div class="container">
+            <h2 class="section-title">INTEGRANTES DEL EQUIPO</h2>
+            <div class="team-grid">
+                <div class="team-member">
+                    <h3 class="member-name">Jhon Jairo Martinez</h3>
+                    <p class="member-role">Gerente de Proyecto</p>
+                </div>
+                <div class="team-member">
+                    <h3 class="member-name">Juan Sebastian Narvaez</h3>
+                    <p class="member-role">Gerente de Diseño</p>
+                </div>
+                <div class="team-member">
+                    <h3 class="member-name">Daviana Sofia Gonzalez Hernandez</h3>
+                    <p class="member-role">Directora de Pruebas</p>
+                </div>
+                <div class="team-member">
+                    <h3 class="member-name">Lionel Patermina Cervantes</h3>
+                    <p class="member-role">Director de Documentación</p>
+                </div>
+                <div class="team-member">
+                    <h3 class="member-name">Camilo Andres Castro</h3>
+                    <p class="member-role">Director of UI/UX</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problemática Section -->
+    <section id="problematica" class="section">
+        <div class="container">
+            <h2 class="section-title">PROBLEMÁTICA IDENTIFICADA</h2>
+            <div class="problem-grid">
+                <div class="problem-card">
+                    <h4 style="color: var(--primary-color); margin-bottom: 15px;">Falta de Concienciación</h4>
+                    <p>Falta de concienciación en ciberseguridad entre jóvenes y adultos, debido al:</p>
+                    <ul class="requirement-list" style="margin-top: 15px;">
+                        <li>Uso de contraseñas débiles</li>
+                        <li>Ataques de phishing</li>
+                        <li>Desconocimiento de medidas básicas de protección</li>
+                        <li>Vulnerabilidad ante malware común</li>
+                    </ul>
+                </div>
+                <div class="problem-card">
+                    <h4 style="color: var(--primary-color); margin-bottom: 15px;">Población Objetivo</h4>
+                    <p><strong>Edad:</strong> 10+ años</p>
+                    <p><strong>Perfil:</strong> Estudiantes y jóvenes profesionales</p>
+                    <p><strong>Plataforma:</strong> Web</p>
+                    <p><strong>Enfoque:</strong> Aprendizaje mediante juego</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Alternativas Section -->
+    <section id="alternativas" class="section">
+        <div class="container">
+            <h2 class="section-title">ALTERNATIVAS DE SOLUCIÓN</h2>
+            <div class="alternatives-grid">
+                <div class="alternative-card">
+                    <h3 class="alternative-title">RPG</h3>
+                    <img src="the legend of zelda.jpg.jpeg" alt="The Legend of Zelda" class="alternative-image">
+                </div>
+                <div class="alternative-card">
+                    <h3 class="alternative-title">ENDLESS RUNNER</h3>
+                    <img src="subway surfer.jgp.png" alt="Subway Surfer" class="alternative-image">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mecánicas Section -->
+    <section id="mecanicas" class="section">
+        <div class="container">
+            <h2 class="section-title">🕹️ MECÁNICAS Y PROGRESIÓN</h2>
+            <div class="mechanics-grid">
+                <div class="mechanic-card">
+                    <div class="mechanic-icon">❤️</div>
+                    <h3 class="mechanic-title">Sistema de Vidas</h3>
+                    <p>Representan el nivel de protección que le queda al personaje o sistema. Cada ataque exitoso de un virus reduce una vida.</p>
+                </div>
+                <div class="mechanic-card">
+                    <div class="mechanic-icon">💾</div>
+                    <h3 class="mechanic-title">Guardado de Puntaje</h3>
+                    <p>El juego almacena automáticamente el puntaje obtenido en cada partida. Permite al jugador seguir mejorando su rendimiento y alcanzar mejores niveles de protección.</p>
+                </div>
+                <div class="mechanic-card">
+                    <div class="mechanic-icon">🔒</div>
+                    <h3 class="mechanic-title">Sistema de Niveles</h3>
+                    <p>Cada nivel representa un entorno con una mayor vulnerabilidad ante virus y amenazas cibernéticas. La dificultad aumenta progresivamente conforme el jugador avanza.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Niveles Section -->
+    <section id="niveles" class="section">
+        <div class="container">
+            <h2 class="section-title">🎮 NIVELES DEL JUEGO</h2>
+            <div class="levels-grid">
+                <div class="level-card">
+                    <div class="level-number">1</div>
+                    <h3 class="level-name">Phishing</h3>
+                    <p class="level-difficulty">Principiante</p>
+                </div>
+                <div class="level-card">
+                    <div class="level-number">2</div>
+                    <h3 class="level-name">Malware</h3>
+                    <p class="level-difficulty">Intermedio</p>
+                </div>
+                <div class="level-card">
+                    <div class="level-number">3</div>
+                    <h3 class="level-name">Hacker Oscuro</h3>
+                    <p class="level-difficulty">Avanzado</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- UML Section -->
+    <section id="uml" class="section uml-section">
+        <div class="container">
+            <h2 class="section-title">📊 DIAGRAMA UML</h2>
+            <div class="uml-container">
+            <img src="uml.jpg.jpeg" alt="Diagrama UML" class="uml-image">
+            </div>
+        </div>
+    </section>
+
+    <!-- Personajes Section -->
+    <section id="personajes" class="section characters-section">
+        <div class="container">
+            <h2 class="section-title">🎭 PERSONAJES Y ENEMIGOS</h2>
+            <div class="characters-grid">
+                <div class="character-card">
+                    <img src="personaje.jgp.jpeg" alt="Personaje Principal" class="character-image">
+                    <h3 class="character-title">Personaje Principal</h3>
+                </div>
+                <div class="character-card">
+                    <img src="enemigo.jpg.jpeg" alt="Enemigo" class="character-image">
+                    <h3 class="character-title">Enemigo</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Avance Videojuego Section -->
+    <section id="avance" class="section advance-section">
+        <div class="container">
+            <h2 class="section-title">🎮 AVANCE DEL VIDEOJUEGO</h2>
+            <div class="advance-grid">
+                <div class="advance-card">
+                    <img src="inicio.jgp.jpeg" alt="Pantalla de Inicio" class="advance-image">
+                    <h3 class="advance-title">Pantalla de Inicio</h3>
+                </div>
+                <div class="advance-card">
+                    <img src="nivel.jgp.jpeg" alt="Nivel de Juego" class="advance-image">
+                    <h3 class="advance-title">Nivel de Juego</h3>
+                </div>
+                <div class="advance-card">
+                    <img src="objeto clave.jgp.jpeg" alt="Objeto Clave" class="advance-image">
+                    <h3 class="advance-title">Objeto Clave</h3>
+                </div>
+                <div class="advance-card">
+                    <img src="derrota.jpg.jpeg" alt="Pantalla de Derrota" class="advance-image">
+                    <h3 class="advance-title">Pantalla de Derrota</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tools Section -->
+    <section id="herramientas" class="section tools-section">
+        <div class="container">
+            <h2 class="section-title">HERRAMIENTAS EMPLEADAS</h2>
+            <div class="tools-grid">
+                <div class="tool-item">
+                    <h3>Unity</h3>
+                    <p>Lenguaje principal</p>
+                </div>
+                <div class="tool-item">
+                    <h3>Jira</h3>
+                    <p>Gestión de proyectos</p>
+                </div>
+                <div class="tool-item">
+                    <h3>GitHub</h3>
+                    <p>Control de versiones</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Requirements Section -->
+    <section id="requerimientos" class="section">
+        <div class="container">
+            <h2 class="section-title">REQUERIMIENTOS</h2>
+            <div class="requirements-grid">
+                <div class="requirement-card">
+                    <h3 class="requirement-title">REQUERIMIENTOS FUNCIONALES</h3>
+                    <ul class="requirement-list">
+                        <li>Interfaz de inicio</li>
+                        <li>Guardado de datos</li>
+                        <li>Interacción con el sistema</li>
+                        <li>Opciones del programa</li>
+                        <li>Variabilidad del personaje</li>
+                    </ul>
+                </div>
+                <div class="requirement-card">
+                    <h3 class="requirement-title">REQUERIMIENTOS NO FUNCIONALES</h3>
+                    <ul class="requirement-list">
+                        <li><strong>Funcionalidad</strong></li>
+                        <li><strong>Fiabilidad</strong></li>
+                        <li><strong>Usabilidad</strong></li>
+                        <li><strong>Rendimiento</strong></li>
+                        <li><strong>Soportabilidad</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <h2 class="game-title">CODE BREAKER</h2>
+            <p>Desarrollado por Cybergames</p>
+            <p>Proyecto Final - Programación Orientada a Objetos 2025-30</p>
+            <p style="margin-top: 20px; opacity: 0.8;">MUCHAS GRACIAS<br>Por su atención</p>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scroll for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add animation on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections
+        document.querySelectorAll('.section').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(20px)';
+            section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>
